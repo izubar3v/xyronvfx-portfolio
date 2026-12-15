@@ -63,7 +63,7 @@ all('.case video').forEach((film,i)=>{
  holder.className='viewer';film.before(holder);holder.append(film,action);
  const data={shown:false,preview:true};previews.set(film,data);
  film.controls=false;film.muted=true;
- action.className='watch';action.setAttribute('aria-label','Смотреть со звуком — '+film.getAttribute('aria-label'));
+ action.className='watch';action.setAttribute('aria-label','Смотреть со звуком. '+film.getAttribute('aria-label'));
  action.innerHTML='<span><svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9Z" fill="currentColor"/></svg>'+['0:06','0:07','0:20','0:54'][i]+'</span>';
  function reset(){
   data.preview=true;film.controls=false;film.muted=true;action.hidden=false;film.load()

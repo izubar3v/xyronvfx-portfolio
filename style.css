@@ -255,3 +255,31 @@ h3{font-size:1.15em;line-height:1.2;letter-spacing:-.035em;font-weight:620;margi
 @media(max-aspect-ratio:1/1),(max-width:760px){#kraken h2{font-size:min(13.45vw,105px)}}
 @media(min-width:761px) and (min-aspect-ratio:1/1){.headline p{margin-top:2.55em}}
 @media(max-width:640px){.facts div:nth-child(3){grid-column:auto}.facts div:last-child{grid-column:1/-1}}
+
+@media (max-width: 760px) {
+  #trade .triptych {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 5px 0 10px;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #9c9cac transparent;
+    perspective: none;
+  }
+
+  #trade .triptych > * {
+    flex: 0 0 88%;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    scroll-snap-align: start;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  #trade .triptych > :focus-visible {
+    outline-offset: -4px;
+  }
+}

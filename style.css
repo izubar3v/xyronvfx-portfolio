@@ -97,7 +97,6 @@ dialog img{width:98vw;max-height:72svh}.prev,.next{top:84%}dialog p{font-size:13
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
 
 .progress{position:fixed;left:0;top:0;width:100%;height:3px;transform:scaleX(0);transform-origin:left center;background:#5067ff;z-index:5;pointer-events:none}
-.work{--night:0;background:rgb(calc(246 - 236 * var(--night)) calc(246 - 234 * var(--night)) calc(245 - 227 * var(--night)));color:#0b0b0e}
 .casehead h2{overflow:hidden;padding:.13em .1em .14em .04em;margin:-.13em -.1em -.14em -.09em;width:fit-content}
 .casehead h2 span{display:inline-block;transform-origin:left bottom;white-space:pre}
 .port{padding:4.7% 7%;background:radial-gradient(ellipse at 70% 0%,#788bff,transparent 55%),linear-gradient(125deg,#2947ff,#102cce 70%);border-radius:1.65vw;overflow:hidden}

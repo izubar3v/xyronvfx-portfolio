@@ -122,12 +122,8 @@ function paint(){
  pending=0;const H=innerHeight,W=innerWidth,small=W<760||W/H<=1;
  const top=scrollY,headerHeight=head.offsetHeight,box=seq.getBoundingClientRect();
  const items=Array.from(visible,node=>[node,node.getBoundingClientRect().top]);
- const kr=$('#kraken').getBoundingClientRect();
  const bioY=bios.getBoundingClientRect().top,footY=end.parentElement.getBoundingClientRect().top;
- const inDark=silent?0:smooth((.90-kr.top/H)/.58)*smooth((kr.bottom/H-.06)/.52);
  progress.style.transform='scaleX('+top/Math.max(1,document.documentElement.scrollHeight-H)+')';
- work.style.setProperty('--night',inDark);
- work.style.color=inDark>.52?'#fff':inDark>.24?'#000':'#0b0b0e';
  if(!silent&&top<headerHeight+30){
   const prog=clamp(top/headerHeight);
   title.style.translate='0 '+(-prog*headerHeight*.19)+'px';title.style.opacity=1-smooth(prog*1.6);

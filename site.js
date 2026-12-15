@@ -53,7 +53,7 @@ const visibility=new IntersectionObserver(entries=>{
   const film=e.target,data=previews.get(film);
   data.shown=e.intersectionRatio>=.38;
   if(!data.preview)continue;
-  if(data.shown&&!silent&&!dialog.open&&videos.every(movie=>movie.paused||previews.get(movie)?.preview)){
+  if(data.shown&&!silent&&!navigator.connection?.saveData&&!dialog.open&&videos.every(movie=>movie.paused||previews.get(movie)?.preview)){
    film.play().catch(()=>{});
   }else if(!film.paused)film.pause()
  }
@@ -96,6 +96,7 @@ for(let h of titles){
 }
 const progress=$('.progress');
 const sections=all('.casehead,.media,.overline');
+all('details').forEach(el=>el.addEventListener('toggle',update));
 const visible=new Set();
 const observer=new IntersectionObserver(entries=>{
  entries.forEach(e=>{if(e.isIntersecting)visible.add(e.target);else visible.delete(e.target)});update()
@@ -126,7 +127,7 @@ function paint(){
  const inDark=silent?0:smooth((.90-kr.top/H)/.58)*smooth((kr.bottom/H-.06)/.52);
  progress.style.transform='scaleX('+top/Math.max(1,document.documentElement.scrollHeight-H)+')';
  work.style.setProperty('--night',inDark);
- work.style.color=inDark>.55?'#fff':inDark>.24?'#000':'#0b0b0e';
+ work.style.color=inDark>.52?'#fff':inDark>.24?'#000':'#0b0b0e';
  if(!silent&&top<headerHeight+30){
   const prog=clamp(top/headerHeight);
   title.style.translate='0 '+(-prog*headerHeight*.19)+'px';title.style.opacity=1-smooth(prog*1.6);
@@ -204,4 +205,65 @@ function paint(){
 }
 window.addEventListener('scroll',update,{passive:true});
 window.addEventListener('resize',update);window.addEventListener('pageshow',update);document.fonts.ready.then(update);update();
+})();
+
+
+(()=>{
+ const nav=document.querySelector('nav');
+ const sync=()=>nav.classList.toggle('compact',scrollY>45);
+ sync();addEventListener('scroll',sync,{passive:true});
+ const steps=[...document.querySelectorAll('.steps button')];
+ const screens=document.querySelectorAll('.screen');
+ function choose(n){
+  steps.forEach((b,i)=>{b.setAttribute('aria-pressed',String(n===i));screens[i].hidden=n!==i});
+ }
+ steps.forEach((b,i)=>b.onclick=()=>choose(i));choose(0);
+ const theme=document.querySelector('.theme');
+ theme.onclick=()=>{
+  const light=document.querySelector('.lab').classList.toggle('light');
+  theme.setAttribute('aria-pressed',String(light));
+  theme.textContent=light?'Тёмный фон':'Светлый фон';
+ };
+ document.querySelectorAll('.reaction').forEach(section=>{
+  const sprite=section.querySelector('.sprite'), play=section.querySelector('button'),
+   slider=section.querySelector('input'), counter=section.querySelector('.transport span'),
+   title=section.querySelector('h3').textContent, count=Number(section.dataset.frames);
+  let frame=39,ready=false,visible=false,raf=0,start=0,loading=false;
+  const enabled=()=>!document.documentElement.classList.contains('quiet');
+  let playing=enabled();
+  function draw(n){
+   frame=n;
+   sprite.style.backgroundPosition=(n%10*100/9)+'% '+(Math.floor(n/10)*100/8)+'%';
+   slider.value=n+1;counter.textContent=String(n+1).padStart(2,'0')+' / '+count;
+  }
+  function tick(now){
+   const next=(Math.floor(Math.max(0,now-start)*.03))%count;
+   if(frame!==next)draw(next);
+   raf=requestAnimationFrame(tick);
+  }
+  function sync(){
+   cancelAnimationFrame(raf);
+   play.textContent=playing?'Ⅱ':'▶';
+   play.setAttribute('aria-label',(playing?'Приостановить':'Воспроизвести')+' стикер «'+title+'»');
+   if(ready&&visible&&playing){start=performance.now()-frame*1000/30;raf=requestAnimationFrame(tick)}
+  }
+  function load(){
+   if(loading)return;
+   loading=true;
+   const sheet=new Image();
+   sheet.onload=()=>{
+    sprite.style.backgroundImage='url("'+section.dataset.img+'")';
+    sprite.classList.add('ready');ready=true;draw(frame);sync();
+   };
+   sheet.onerror=()=>{loading=false;playing=false;sync();counter.textContent='Повторить'};
+   sheet.src=section.dataset.img;
+  }
+  new IntersectionObserver(([entry])=>{
+   visible=entry.isIntersecting;if(visible)load();sync();
+  }).observe(section);
+  play.onclick=()=>{load();playing=!playing;sync()};
+  slider.oninput=()=>{load();playing=false;draw(Number(slider.value)-1);sync()};
+  addEventListener('motionchange',()=>{playing=enabled();sync()});
+  sync();
+ });
 })();
